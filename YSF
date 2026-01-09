@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحذير: لقد تم اختراق جهازك!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        body {
+            background-color: #000;
+            color: #0f0;
+            overflow: hidden;
+            cursor: none;
+        }
+        .container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+        .warning {
+            font-size: 2.5rem;
+            color: #ff0000;
+            text-shadow: 0 0 10px #f00;
+            animation: blink 1s infinite;
+            margin-bottom: 30px;
+        }
+        .message {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+        .terminal {
+            background: #111;
+            border: 2px solid #0f0;
+            padding: 20px;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 5px;
+            text-align: left;
+            overflow-y: scroll;
+            height: 300px;
+            margin-top: 20px;
+        }
+        .terminal-line {
+            margin-bottom: 10px;
+        }
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background-color: #0f0;
+            animation: cursor-blink 0.8s infinite;
+            vertical-align: middle;
+        }
+        .countdown {
+            font-size: 3rem;
+            color: #f00;
+            margin: 20px 0;
+            text-shadow: 0 0 15px #f00;
+        }
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 255, 0, 0.5);
+            top: 0;
+            animation: scan 4s linear infinite;
+            box-shadow: 0 0 10px #0f0;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        @keyframes cursor-blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+        audio {
+            display: none;
+        }
+        .glitch {
+            position: relative;
+            animation: glitch 5s infinite;
+        }
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="scan-line"></div>
+    <div class="container">
+        <h1 class="warning glitch">⚠️ تحذير: نظامك معرض للخطر! ⚠️</h1>
+        
+        <div class="message">
+            <p>لقد تم اكتشاف برمجية خبيثة على جهازك.</p>
+            <p>جميع بياناتك يتم نقلها إلى خادم خارجي...</p>
+            <p>لا تحاول إغلاق هذه الصفحة!</p>
+        </div>
+
+        <div class="countdown" id="countdown">05:00</div>
+
+        <div class="terminal">
+            <div class="terminal-line">> جاري فحص النظام...</div>
+            <div class="terminal-line">> اكتشاف 127 ملفاً مصاباً...</div>
+            <div class="terminal-line">> سرقة كلمات المرور...</div>
+            <div class="terminal-line">> الوصول إلى الكاميرا...</div>
+            <div class="terminal-line">> الإتصال بالخادم: 192.168.1.666...</div>
+            <div class="terminal-line">> تحميل الحمولة النهائية...</div>
+            <div class="terminal-line">> <span class="cursor"></span></div>
+        </div>
+
+        <p style="margin-top: 30px; color: #888; font-size: 0.9rem;">
+            هذه الصفحة هي مزحة وتوضيحية فقط. لا يوجد أي اختراق حقيقي.
+        </p>
+    </div>
+
+    <audio id="scaryAudio" loop>
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-horror-ambience-492.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // المؤقت التنازلي
+        let timeLeft = 300; // 5 دقائق
+        const countdownElement = document.getElementById('countdown');
+        
+        const countdownInterval = setInterval(() => {
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            countdownElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdownInterval);
+                countdownElement.textContent = "00:00";
+                document.body.innerHTML = `
+                    <div style="background: black; color: red; height: 100vh; display: flex; justify-content: center; align-items: center; font-size: 4rem; text-align: center;">
+                        💀 النظام تعرض للاختراق 💀<br>
+                        <span style="font-size: 1.5rem; color: #0f0;">هذه مزحة فقط!</span>
+                    </div>
+                `;
+            }
+            
+            // تأثيرات عشوائية
+            if (timeLeft % 30 === 0) {
+                document.body.style.backgroundColor = '#110000';
+                setTimeout(() => {
+                    document.body.style.backgroundColor = '#000';
+                }, 500);
+            }
+        }, 1000);
+
+        // تأثيرات الكتابة في الطرفية
+        const terminal = document.querySelector('.terminal');
+        const messages = [
+            "جاري تشفير الملفات...",
+            "سرقة سجل المتصفح...",
+            "تفعيل الوصول عن بعد...",
+            "إخفاء العملية...",
+            "اكتمال الاختراق بنسبة 85%..."
+        ];
+        
+        let messageIndex = 0;
+        setInterval(() => {
+            if (messageIndex < messages.length) {
+                const newLine = document.createElement('div');
+                newLine.className = 'terminal-line';
+                newLine.innerHTML = `> ${messages[messageIndex]} <span class="cursor"></span>`;
+                terminal.appendChild(newLine);
+                terminal.scrollTop = terminal.scrollHeight;
+                messageIndex++;
+            }
+        }, 3000);
+
+        // تشغيل الصوت (اختياري)
+        window.addEventListener('click', () => {
+            document.getElementById('scaryAudio').play().catch(e => console.log("التشغيل التلقائي محظور"));
+        });
+
+        // تأثير مؤشر الماوس المخيف
+        document.addEventListener('mousemove', (e) => {
+            const cursor = document.createElement('div');
+            cursor.style.position = 'absolute';
+            cursor.style.left = e.pageX + 'px';
+            cursor.style.top = e.pageY + 'px';
+            cursor.style.width = '20px';
+            cursor.style.height = '20px';
+            cursor.style.background = 'radial-gradient(circle, #0f0, transparent)';
+            cursor.style.borderRadius = '50%';
+            cursor.style.pointerEvents = 'none';
+            cursor.style.zIndex = '9999';
+            document.body.appendChild(cursor);
+            
+            setTimeout(() => {
+                cursor.remove();
+            }, 1000);
+        });
+
+        // رسالة الخروج
+        window.addEventListener('beforeunload', (e) => {
+            e.preventDefault();
+            e.returnValue = 'الخروج قد يعرض جهازك للخطر!';
+        });
+    </script>
+</body>
+</html>
